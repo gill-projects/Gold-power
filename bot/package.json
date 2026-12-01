@@ -1,0 +1,10 @@
+{
+  "name": "gold-bot",
+  "description": "Gold demo-trading bot — run on a schedule by GitHub Actions",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "main": "bot.js",
+  "dependencies": {
+    "firebase-admin": "^12.1.0"
+  }
+}
