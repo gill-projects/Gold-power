@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -121,7 +121,6 @@
     .card-value {
       font-size: 1.4rem;
       font-weight: 700;
-      direction: ltr;
       display: inline-block;
     }
 
@@ -175,7 +174,6 @@
     .trade-details dd {
       margin: 2px 0 0 0;
       font-weight: 600;
-      direction: ltr;
     }
 
     .table-wrap {
@@ -188,7 +186,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      text-align: right;
+      text-align: left;
     }
 
     th, td {
@@ -201,93 +199,85 @@
       color: var(--accent);
       font-weight: 700;
     }
-
-    .ltr {
-      direction: ltr;
-      unicode-bidi: isolate;
-    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1>گولڈ ڈیمو ٹریڈنگ بوٹ ڈیش بورڈ</h1>
-        <p id="lastUpdatedText" class="card-label" style="margin: 4px 0 0 0;">آخری اپڈیٹ: لوڈ ہو رہا ہے...</p>
+        <h1>Gold Demo Trading Bot Dashboard</h1>
+        <p id="lastUpdatedText" class="card-label" style="margin: 4px 0 0 0;">Last updated: Loading...</p>
       </div>
       <div class="header-actions">
-        <button type="button" id="copyCodeBtn" class="secondary" aria-label="صفحے کا کوڈ کاپی کریں">کوڈ کاپی کریں</button>
-        <button type="button" id="refreshBtn" aria-label="ڈیٹا تازہ کریں">ڈیٹا ریفریش کریں</button>
+        <button type="button" id="copyCodeBtn" class="secondary" aria-label="Copy page HTML code">Copy Code</button>
+        <button type="button" id="refreshBtn" aria-label="Refresh dashboard data">Refresh Data</button>
       </div>
     </header>
 
     <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
-      اسٹیٹس چیک ہو رہا ہے...
+      Checking status...
     </div>
 
     <main>
-      <!-- خلاصہ کارڈز -->
       <section aria-labelledby="summaryHeading">
-        <h2 id="summaryHeading">اکاؤنٹ اور مارکیٹ کا خلاصہ</h2>
+        <h2 id="summaryHeading">Account and Market Summary</h2>
         <div class="grid">
           <article class="card">
-            <span class="card-label">والیٹ بیلنس</span>
+            <span class="card-label">Wallet Balance</span>
             <span id="walletBalance" class="card-value">$50,000.00</span>
           </article>
 
           <article class="card">
-            <span class="card-label">کل مکمل منافع یا نقصان</span>
+            <span class="card-label">Realized P&amp;L</span>
             <span id="realizedPnl" class="card-value">$0.00</span>
           </article>
 
           <article class="card">
-            <span class="card-label">کھلی ٹریڈز کا موجودہ منافع یا نقصان</span>
+            <span class="card-label">Floating P&amp;L</span>
             <span id="floatingPnl" class="card-value">$0.00</span>
           </article>
 
           <article class="card">
-            <span class="card-label">سونے کی موجودہ قیمت</span>
+            <span class="card-label">Current Gold Price</span>
             <span id="lastPrice" class="card-value">$0.00</span>
           </article>
 
           <article class="card">
-            <span class="card-label">سائیکل ہائی قیمت</span>
+            <span class="card-label">Cycle High Price</span>
             <span id="cycleHigh" class="card-value">$0.00</span>
           </article>
 
           <article class="card">
-            <span class="card-label">بوٹ کی موجودہ حالت</span>
-            <span id="botStatus" class="card-value" style="font-size: 1.1rem; direction: rtl;">فعال</span>
+            <span class="card-label">Bot Status</span>
+            <span id="botStatus" class="card-value" style="font-size: 1.1rem;">Active</span>
           </article>
         </div>
       </section>
 
-      <!-- کھلی ٹریڈز کا سیکشن -->
       <section aria-labelledby="openTradesHeading">
-        <h2 id="openTradesHeading">کھلی ہوئی ٹریڈز (زیادہ سے زیادہ 3 سلاٹس)</h2>
+        <h2 id="openTradesHeading">Open Trades (Max 3 Slots)</h2>
         <div id="openTradesContainer" aria-live="polite">
-          <p class="card">کوئی کھلی ہوئی ٹریڈ لوڈ ہو رہی ہے...</p>
+          <p class="card">Loading open trades...</p>
         </div>
       </section>
 
-      <!-- ٹریڈ ہسٹری ٹیبل -->
       <section aria-labelledby="historyHeading">
-        <h2 id="historyHeading">حالیہ ٹریڈ ہسٹری</h2>
+        <h2 id="historyHeading">Recent Trade History</h2>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th scope="col">سلاٹ / قسم</th>
-                <th scope="col">انٹری قیمت</th>
-                <th scope="col">ایگزٹ قیمت</th>
-                <th scope="col">لاٹس / اونس</th>
-                <th scope="col">منافع / نقصان</th>
-                <th scope="col">وقت</th>
+                <th scope="col">Slot / Type</th>
+                <th scope="col">Entry Price</th>
+                <th scope="col">Exit Price</th>
+                <th scope="col">Lots / Oz</th>
+                <th scope="col">P&amp;L</th>
+                <th scope="col">Time</th>
               </tr>
             </thead>
             <tbody id="historyBody">
               <tr>
-                <td colspan="6">ہسٹری لوڈ ہو رہی ہے...</td>
+                <td colspan="6">Loading trade history...</td>
               </tr>
             </tbody>
           </table>
@@ -296,7 +286,6 @@
     </main>
   </div>
 
-  <!-- Firebase Web SDK (Compat version for single-file simplicity) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
@@ -311,6 +300,7 @@
       measurementId: "G-714KYGHBPM"
     };
 
+    const STARTING_BALANCE = 50000;
     const TP_PCT = 0.5;
     const SL_PCT = 2.0;
 
@@ -326,9 +316,9 @@
     }
 
     function formatTime(iso) {
-      if (!iso) return "نامعلوم";
+      if (!iso) return "Unknown";
       try {
-        return new Date(iso).toLocaleString("en-GB", {
+        return new Date(iso).toLocaleString("en-US", {
           dateStyle: "medium",
           timeStyle: "short"
         });
@@ -340,29 +330,34 @@
     function renderDashboard(state, trades) {
       const price = Number(state.lastPrice) || 0;
       const entries = Array.isArray(state.entries) ? state.entries : [];
+      const realizedVal = Number(state.realizedPnl) || 0;
 
-      document.getElementById("lastUpdatedText").textContent = `آخری اپڈیٹ: ${formatTime(state.lastUpdated)}`;
-      document.getElementById("walletBalance").textContent = formatPlainPrice(state.walletBalance ?? 50000);
+      // Uses live walletBalance from Firestore if available, otherwise calculates from $50,000 + realizedPnl
+      const currentBalance = typeof state.walletBalance === "number"
+        ? state.walletBalance
+        : STARTING_BALANCE + realizedVal;
+
+      document.getElementById("lastUpdatedText").textContent = `Last updated: ${formatTime(state.lastUpdated)}`;
+      document.getElementById("walletBalance").textContent = formatPlainPrice(currentBalance);
       document.getElementById("lastPrice").textContent = formatPlainPrice(price);
       document.getElementById("cycleHigh").textContent = formatPlainPrice(state.cycleHigh ?? price);
 
       const realizedEl = document.getElementById("realizedPnl");
-      const realizedVal = Number(state.realizedPnl) || 0;
       realizedEl.textContent = formatMoney(realizedVal);
       realizedEl.className = "card-value " + (realizedVal > 0 ? "profit" : realizedVal < 0 ? "loss" : "");
 
       const statusEl = document.getElementById("botStatus");
       if (state.isWeekend) {
-        statusEl.textContent = "ویک اینڈ پاز (مارکیٹ بند)";
+        statusEl.textContent = "Weekend Pause (Market Closed)";
         statusEl.className = "card-value warn";
       } else if (state.blockedToday) {
-        statusEl.textContent = "آج نئی انٹری رکی ہوئی ہے ($120 ڈراپ)";
+        statusEl.textContent = "New Entries Blocked Today ($120 Drop)";
         statusEl.className = "card-value loss";
       } else if (entries.length > 0) {
-        statusEl.textContent = `فعال (${entries.length} ٹریڈز کھلی ہیں)`;
+        statusEl.textContent = `Active (${entries.length} Open Trades)`;
         statusEl.className = "card-value profit";
       } else {
-        statusEl.textContent = "فعال (انٹری کا انتظار)";
+        statusEl.textContent = "Active (Waiting for Entry)";
         statusEl.className = "card-value";
       }
 
@@ -370,7 +365,7 @@
       let totalFloating = 0;
 
       if (entries.length === 0) {
-        openContainer.innerHTML = `<article class="trade-card"><p style="margin:0;">اس وقت کوئی ٹریڈ کھلی نہیں ہے۔ بوٹ اگلی انٹری کے لیے مارکیٹ کی نگرانی کر رہا ہے۔</p></article>`;
+        openContainer.innerHTML = `<article class="trade-card"><p style="margin:0;">No open trades right now. The bot is monitoring the market for the next entry.</p></article>`;
       } else {
         openContainer.innerHTML = entries.map((trade, index) => {
           const slot = trade.slot || index + 1;
@@ -385,36 +380,36 @@
           const tpTarget = entryPrice * (1 + TP_PCT / 100);
           const slTarget = entryPrice * (1 - SL_PCT / 100);
           const pnlClass = currentPnl > 0 ? "profit" : currentPnl < 0 ? "loss" : "";
-          const statusWord = currentPnl > 0 ? "منافع میں" : currentPnl < 0 ? "نقصان میں" : "برابر";
+          const statusWord = currentPnl > 0 ? "In Profit" : currentPnl < 0 ? "In Loss" : "Break Even";
 
           return `
-            <article class="trade-card" aria-label="سلاٹ ${slot} کھلی ٹریڈ">
+            <article class="trade-card" aria-label="Slot ${slot} open trade">
               <div class="trade-header">
-                <strong>سلاٹ نمبر ${slot} (${lots} لاٹس / ${oz} اونس)</strong>
+                <strong>Slot ${slot} (${lots} lots / ${oz} oz)</strong>
                 <span class="${pnlClass}" style="font-weight:700;">
-                  حالت: ${statusWord} (<span class="ltr">${formatMoney(currentPnl)} / ${changePct >= 0 ? "+" : ""}${changePct.toFixed(2)}%</span>)
+                  ${statusWord}: ${formatMoney(currentPnl)} (${changePct >= 0 ? "+" : ""}${changePct.toFixed(2)}%)
                 </span>
               </div>
               <dl class="trade-details">
                 <div>
-                  <dt>انٹری قیمت</dt>
+                  <dt>Entry Price</dt>
                   <dd>${formatPlainPrice(entryPrice)}</dd>
                 </div>
                 <div>
-                  <dt>موجودہ قیمت</dt>
+                  <dt>Current Price</dt>
                   <dd>${formatPlainPrice(price)}</dd>
                 </div>
                 <div>
-                  <dt>ٹیک پرافٹ ہدف (+0.5%)</dt>
+                  <dt>Take Profit (+0.5%)</dt>
                   <dd class="profit">${formatPlainPrice(tpTarget)}</dd>
                 </div>
                 <div>
-                  <dt>اسٹاپ لاس ہدف (-2%)</dt>
+                  <dt>Stop Loss (-2%)</dt>
                   <dd class="loss">${formatPlainPrice(slTarget)}</dd>
                 </div>
                 <div>
-                  <dt>کھلنے کا وقت</dt>
-                  <dd style="direction:rtl;">${formatTime(trade.time)}</dd>
+                  <dt>Opened At</dt>
+                  <dd>${formatTime(trade.time)}</dd>
                 </div>
               </dl>
             </article>
@@ -428,21 +423,21 @@
 
       const historyBody = document.getElementById("historyBody");
       if (!trades || trades.length === 0) {
-        historyBody.innerHTML = `<tr><td colspan="6">ابھی تک کوئی مکمل یا پرانی ٹریڈ ہسٹری موجود نہیں ہے۔</td></tr>`;
+        historyBody.innerHTML = `<tr><td colspan="6">No trade history available yet.</td></tr>`;
       } else {
         historyBody.innerHTML = trades.map((t) => {
           const entryP = t.entryPrice ?? t.price ?? 0;
-          const exitP = t.exitPrice ? formatPlainPrice(t.exitPrice) : "ابھی کھلی / انٹری";
+          const exitP = t.exitPrice ? formatPlainPrice(t.exitPrice) : "Open / Entry";
           const pnlVal = typeof t.pnl === "number" ? formatMoney(t.pnl) : "—";
           const pnlClass = typeof t.pnl === "number" ? (t.pnl >= 0 ? "profit" : "loss") : "";
 
           return `
             <tr>
-              <td class="ltr">${t.type || "TRADE"}</td>
-              <td class="ltr">${formatPlainPrice(entryP)}</td>
-              <td class="ltr">${exitP}</td>
-              <td class="ltr">${t.lots || 0} lots (${t.oz || 0} oz)</td>
-              <td class="ltr ${pnlClass}">${pnlVal}</td>
+              <td>${t.type || "TRADE"}</td>
+              <td>${formatPlainPrice(entryP)}</td>
+              <td>${exitP}</td>
+              <td>${t.lots || 0} lots (${t.oz || 0} oz)</td>
+              <td class="${pnlClass}">${pnlVal}</td>
               <td>${formatTime(t.time)}</td>
             </tr>
           `;
@@ -453,7 +448,7 @@
     async function loadData() {
       const banner = document.getElementById("statusBanner");
       try {
-        banner.textContent = "Firestore سے تازہ ڈیٹا حاصل کیا جا رہا ہے...";
+        banner.textContent = "Fetching live data from Firestore...";
         if (!firebase.apps.length) {
           firebase.initializeApp(firebaseConfig);
         }
@@ -461,7 +456,7 @@
 
         const stateSnap = await db.collection("goldBot").doc("state").get();
         if (!stateSnap.exists) {
-          banner.textContent = "Firestore میں ابھی goldBot/state دستاویز موجود نہیں ہے۔ بوٹ کی پہلی ٹک چلنے کا انتظار کریں۔";
+          banner.textContent = "No goldBot/state document found in Firestore yet. Waiting for the first bot run.";
           return;
         }
 
@@ -475,9 +470,9 @@
 
         const trades = tradesSnap.docs.map((doc) => doc.data());
         renderDashboard(stateSnap.data(), trades);
-        banner.textContent = "لائیو ڈیٹا کامیابی سے لوڈ ہو گیا ہے۔";
+        banner.textContent = "Live data loaded successfully.";
       } catch (err) {
-        banner.textContent = "ڈیٹا لوڈ کرنے میں مسئلہ آیا: " + (err.message || err);
+        banner.textContent = "Failed to load data: " + (err.message || err);
       }
     }
 
@@ -487,9 +482,9 @@
       const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
       try {
         await navigator.clipboard.writeText(fullHtml);
-        banner.textContent = "صفحے کا کوڈ کلپ بورڈ میں کاپی ہو گیا ہے۔";
+        banner.textContent = "Page HTML code copied to clipboard.";
       } catch {
-        banner.textContent = "براہ کرم کوڈ باکس سے کوڈ سلیکٹ کر کے کاپی کریں۔";
+        banner.textContent = "Please select and copy the code manually.";
       }
     });
 
