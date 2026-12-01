@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gold Demo Trading Bot Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --green: #4ade80;
+      --red: #f87171;
+      --yellow: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      margin: 0 0 12px 0;
+      color: var(--text);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      background-color: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    button.secondary {
+      background-color: #334155;
+      color: var(--text);
+      border: 1px solid #475569;
+    }
+
+    button:focus {
+      outline: 3px solid var(--yellow);
+      outline-offset: 2px;
+    }
+
+    .status-banner {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card-label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .card-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .profit {
+      color: var(--green);
+    }
+
+    .loss {
+      color: var(--red);
+    }
+
+    .warn {
+      color: var(--yellow);
+    }
+
+    section {
+      margin-bottom: 28px;
+    }
+
+    .trade-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .trade-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .trade-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 0;
+    }
+
+    .trade-details dt {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .trade-details dd {
+      margin: 2px 0 0 0;
+      font-weight: 600;
+      direction: ltr;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background-color: #0b1220;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>گولڈ ڈیمو ٹریڈنگ بوٹ ڈیش بورڈ</h1>
+        <p id="lastUpdatedText" class="card-label" style="margin: 4px 0 0 0;">آخری اپڈیٹ: لوڈ ہو رہا ہے...</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="copyCodeBtn" class="secondary" aria-label="صفحے کا کوڈ کاپی کریں">کوڈ کاپی کریں</button>
+        <button type="button" id="refreshBtn" aria-label="ڈیٹا تازہ کریں">ڈیٹا ریفریش کریں</button>
+      </div>
+    </header>
+
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+      اسٹیٹس چیک ہو رہا ہے...
+    </div>
+
+    <main>
+      <!-- خلاصہ کارڈز -->
+      <section aria-labelledby="summaryHeading">
+        <h2 id="summaryHeading">اکاؤنٹ اور مارکیٹ کا خلاصہ</h2>
+        <div class="grid">
+          <article class="card">
+            <span class="card-label">والیٹ بیلنس</span>
+            <span id="walletBalance" class="card-value">$50,000.00</span>
+          </article>
+
+          <article class="card">
+            <span class="card-label">کل مکمل منافع یا نقصان</span>
+            <span id="realizedPnl" class="card-value">$0.00</span>
+          </article>
+
+          <article class="card">
+            <span class="card-label">کھلی ٹریڈز کا موجودہ منافع یا نقصان</span>
+            <span id="floatingPnl" class="card-value">$0.00</span>
+          </article>
+
+          <article class="card">
+            <span class="card-label">سونے کی موجودہ قیمت</span>
+            <span id="lastPrice" class="card-value">$0.00</span>
+          </article>
+
+          <article class="card">
+            <span class="card-label">سائیکل ہائی قیمت</span>
+            <span id="cycleHigh" class="card-value">$0.00</span>
+          </article>
+
+          <article class="card">
+            <span class="card-label">بوٹ کی موجودہ حالت</span>
+            <span id="botStatus" class="card-value" style="font-size: 1.1rem; direction: rtl;">فعال</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- کھلی ٹریڈز کا سیکشن -->
+      <section aria-labelledby="openTradesHeading">
+        <h2 id="openTradesHeading">کھلی ہوئی ٹریڈز (زیادہ سے زیادہ 3 سلاٹس)</h2>
+        <div id="openTradesContainer" aria-live="polite">
+          <p class="card">کوئی کھلی ہوئی ٹریڈ لوڈ ہو رہی ہے...</p>
+        </div>
+      </section>
+
+      <!-- ٹریڈ ہسٹری ٹیبل -->
+      <section aria-labelledby="historyHeading">
+        <h2 id="historyHeading">حالیہ ٹریڈ ہسٹری</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">سلاٹ / قسم</th>
+                <th scope="col">انٹری قیمت</th>
+                <th scope="col">ایگزٹ قیمت</th>
+                <th scope="col">لاٹس / اونس</th>
+                <th scope="col">منافع / نقصان</th>
+                <th scope="col">وقت</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr>
+                <td colspan="6">ہسٹری لوڈ ہو رہی ہے...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Firebase Web SDK (Compat version for single-file simplicity) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDw17nC0sLUloJTK3YyZfQ1Vr2LDUR36YI",
+      authDomain: "gill-projects-fbd43.firebaseapp.com",
+      projectId: "gill-projects-fbd43",
+      storageBucket: "gill-projects-fbd43.firebasestorage.app",
+      messagingSenderId: "419380121112",
+      appId: "1:419380121112:web:96e84ac8996804e8cabd6d",
+      measurementId: "G-714KYGHBPM"
+    };
+
+    const TP_PCT = 0.5;
+    const SL_PCT = 2.0;
+
+    function formatMoney(val) {
+      const num = Number(val) || 0;
+      const sign = num > 0 ? "+" : num < 0 ? "-" : "";
+      return `${sign}$${Math.abs(num).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function formatPlainPrice(val) {
+      const num = Number(val) || 0;
+      return `$${num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function formatTime(iso) {
+      if (!iso) return "نامعلوم";
+      try {
+        return new Date(iso).toLocaleString("en-GB", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        });
+      } catch {
+        return iso;
+      }
+    }
+
+    function renderDashboard(state, trades) {
+      const price = Number(state.lastPrice) || 0;
+      const entries = Array.isArray(state.entries) ? state.entries : [];
+
+      document.getElementById("lastUpdatedText").textContent = `آخری اپڈیٹ: ${formatTime(state.lastUpdated)}`;
+      document.getElementById("walletBalance").textContent = formatPlainPrice(state.walletBalance ?? 50000);
+      document.getElementById("lastPrice").textContent = formatPlainPrice(price);
+      document.getElementById("cycleHigh").textContent = formatPlainPrice(state.cycleHigh ?? price);
+
+      const realizedEl = document.getElementById("realizedPnl");
+      const realizedVal = Number(state.realizedPnl) || 0;
+      realizedEl.textContent = formatMoney(realizedVal);
+      realizedEl.className = "card-value " + (realizedVal > 0 ? "profit" : realizedVal < 0 ? "loss" : "");
+
+      const statusEl = document.getElementById("botStatus");
+      if (state.isWeekend) {
+        statusEl.textContent = "ویک اینڈ پاز (مارکیٹ بند)";
+        statusEl.className = "card-value warn";
+      } else if (state.blockedToday) {
+        statusEl.textContent = "آج نئی انٹری رکی ہوئی ہے ($120 ڈراپ)";
+        statusEl.className = "card-value loss";
+      } else if (entries.length > 0) {
+        statusEl.textContent = `فعال (${entries.length} ٹریڈز کھلی ہیں)`;
+        statusEl.className = "card-value profit";
+      } else {
+        statusEl.textContent = "فعال (انٹری کا انتظار)";
+        statusEl.className = "card-value";
+      }
+
+      const openContainer = document.getElementById("openTradesContainer");
+      let totalFloating = 0;
+
+      if (entries.length === 0) {
+        openContainer.innerHTML = `<article class="trade-card"><p style="margin:0;">اس وقت کوئی ٹریڈ کھلی نہیں ہے۔ بوٹ اگلی انٹری کے لیے مارکیٹ کی نگرانی کر رہا ہے۔</p></article>`;
+      } else {
+        openContainer.innerHTML = entries.map((trade, index) => {
+          const slot = trade.slot || index + 1;
+          const entryPrice = Number(trade.price) || 0;
+          const oz = Number(trade.oz) || 0;
+          const lots = Number(trade.lots) || 0;
+
+          const currentPnl = (price - entryPrice) * oz;
+          const changePct = entryPrice > 0 ? ((price - entryPrice) / entryPrice) * 100 : 0;
+          totalFloating += currentPnl;
+
+          const tpTarget = entryPrice * (1 + TP_PCT / 100);
+          const slTarget = entryPrice * (1 - SL_PCT / 100);
+          const pnlClass = currentPnl > 0 ? "profit" : currentPnl < 0 ? "loss" : "";
+          const statusWord = currentPnl > 0 ? "منافع میں" : currentPnl < 0 ? "نقصان میں" : "برابر";
+
+          return `
+            <article class="trade-card" aria-label="سلاٹ ${slot} کھلی ٹریڈ">
+              <div class="trade-header">
+                <strong>سلاٹ نمبر ${slot} (${lots} لاٹس / ${oz} اونس)</strong>
+                <span class="${pnlClass}" style="font-weight:700;">
+                  حالت: ${statusWord} (<span class="ltr">${formatMoney(currentPnl)} / ${changePct >= 0 ? "+" : ""}${changePct.toFixed(2)}%</span>)
+                </span>
+              </div>
+              <dl class="trade-details">
+                <div>
+                  <dt>انٹری قیمت</dt>
+                  <dd>${formatPlainPrice(entryPrice)}</dd>
+                </div>
+                <div>
+                  <dt>موجودہ قیمت</dt>
+                  <dd>${formatPlainPrice(price)}</dd>
+                </div>
+                <div>
+                  <dt>ٹیک پرافٹ ہدف (+0.5%)</dt>
+                  <dd class="profit">${formatPlainPrice(tpTarget)}</dd>
+                </div>
+                <div>
+                  <dt>اسٹاپ لاس ہدف (-2%)</dt>
+                  <dd class="loss">${formatPlainPrice(slTarget)}</dd>
+                </div>
+                <div>
+                  <dt>کھلنے کا وقت</dt>
+                  <dd style="direction:rtl;">${formatTime(trade.time)}</dd>
+                </div>
+              </dl>
+            </article>
+          `;
+        }).join("");
+      }
+
+      const floatingEl = document.getElementById("floatingPnl");
+      floatingEl.textContent = formatMoney(totalFloating);
+      floatingEl.className = "card-value " + (totalFloating > 0 ? "profit" : totalFloating < 0 ? "loss" : "");
+
+      const historyBody = document.getElementById("historyBody");
+      if (!trades || trades.length === 0) {
+        historyBody.innerHTML = `<tr><td colspan="6">ابھی تک کوئی مکمل یا پرانی ٹریڈ ہسٹری موجود نہیں ہے۔</td></tr>`;
+      } else {
+        historyBody.innerHTML = trades.map((t) => {
+          const entryP = t.entryPrice ?? t.price ?? 0;
+          const exitP = t.exitPrice ? formatPlainPrice(t.exitPrice) : "ابھی کھلی / انٹری";
+          const pnlVal = typeof t.pnl === "number" ? formatMoney(t.pnl) : "—";
+          const pnlClass = typeof t.pnl === "number" ? (t.pnl >= 0 ? "profit" : "loss") : "";
+
+          return `
+            <tr>
+              <td class="ltr">${t.type || "TRADE"}</td>
+              <td class="ltr">${formatPlainPrice(entryP)}</td>
+              <td class="ltr">${exitP}</td>
+              <td class="ltr">${t.lots || 0} lots (${t.oz || 0} oz)</td>
+              <td class="ltr ${pnlClass}">${pnlVal}</td>
+              <td>${formatTime(t.time)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    async function loadData() {
+      const banner = document.getElementById("statusBanner");
+      try {
+        banner.textContent = "Firestore سے تازہ ڈیٹا حاصل کیا جا رہا ہے...";
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+
+        const stateSnap = await db.collection("goldBot").doc("state").get();
+        if (!stateSnap.exists) {
+          banner.textContent = "Firestore میں ابھی goldBot/state دستاویز موجود نہیں ہے۔ بوٹ کی پہلی ٹک چلنے کا انتظار کریں۔";
+          return;
+        }
+
+        const tradesSnap = await db
+          .collection("goldBot")
+          .doc("state")
+          .collection("trades")
+          .orderBy("time", "desc")
+          .limit(20)
+          .get();
+
+        const trades = tradesSnap.docs.map((doc) => doc.data());
+        renderDashboard(stateSnap.data(), trades);
+        banner.textContent = "لائیو ڈیٹا کامیابی سے لوڈ ہو گیا ہے۔";
+      } catch (err) {
+        banner.textContent = "ڈیٹا لوڈ کرنے میں مسئلہ آیا: " + (err.message || err);
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadData);
+    document.getElementById("copyCodeBtn").addEventListener("click", async () => {
+      const banner = document.getElementById("statusBanner");
+      const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      try {
+        await navigator.clipboard.writeText(fullHtml);
+        banner.textContent = "صفحے کا کوڈ کلپ بورڈ میں کاپی ہو گیا ہے۔";
+      } catch {
+        banner.textContent = "براہ کرم کوڈ باکس سے کوڈ سلیکٹ کر کے کاپی کریں۔";
+      }
+    });
+
+    loadData();
+    setInterval(loadData, 60000);
+  </script>
+</body>
+</html>
