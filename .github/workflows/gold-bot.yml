@@ -1,9 +1,6 @@
-name: Gold Bot Tick
+Name: Gold Bot Tick
 
 on:
-  schedule:
-    # GitHub's minimum schedule interval is 5 minutes.
-    - cron: "*/5 * * * *"
   workflow_dispatch: {} # lets you trigger a run manually from the Actions tab, for testing
 
 jobs:
