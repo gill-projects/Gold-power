@@ -1,4 +1,4 @@
-Name: Gold Bot Tick
+name: Gold Bot Tick
 
 on:
   workflow_dispatch: {} # lets you trigger a run manually from the Actions tab, for testing
