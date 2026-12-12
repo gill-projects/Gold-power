@@ -93,6 +93,12 @@ async function main() {
       ? s.entries.map((e, idx) => ({ ...e, slot: e.slot || idx + 1 }))
       : [];
 
+    // Did this strategy have any open entries coming INTO this tick, before
+    // the TP/SL closures below run? Used to detect the exact tick it just
+    // became flat, so cycleHigh can restart from right here instead of
+    // carrying forward a stale, possibly far-away high (see below).
+    const hadEntriesBeforeClose = entries.length > 0;
+
     const remainingEntries = [];
     for (const trade of entries) {
       const changePct = evalTradeChangePct(trade, price);
@@ -136,7 +142,15 @@ async function main() {
       const slot2Trade = entries.find((e) => e.slot === 2);
 
       if (entries.length === 0) {
-        s.cycleHigh = Math.max(s.cycleHigh ?? price, price);
+        // Just went flat this tick (had entries before the closures above,
+        // none now) -> restart the high from right here, rather than
+        // keeping an old high that might be far above where price has
+        // since settled. That old behavior made the very next entry fire
+        // almost immediately (since price was already "$30 below" a long-
+        // stale high) instead of waiting for a genuine new pullback.
+        // Still flat as of the last tick too (not a fresh transition) ->
+        // keep ratcheting the high upward as before.
+        s.cycleHigh = hadEntriesBeforeClose ? price : Math.max(s.cycleHigh ?? price, price);
       }
 
       if (!hasSlot1 && entries.length < MAX_SLOTS && price <= s.cycleHigh - ENTRY1_DROP) {
@@ -171,7 +185,7 @@ async function main() {
     }
 
     if (entries.length === 0) {
-      s.cycleHigh = Math.max(s.cycleHigh ?? price, price);
+      s.cycleHigh = hadEntriesBeforeClose ? price : Math.max(s.cycleHigh ?? price, price);
     }
 
     s.entries = entries;
